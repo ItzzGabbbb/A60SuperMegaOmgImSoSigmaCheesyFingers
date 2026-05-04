@@ -1,16 +1,16 @@
 ---====== Load spawner ======---
 local spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Entity%20Spawner/V2/Source.lua"))()
 
--- GLOBAL one-time achievement flag (fixed)
-getgenv().A60BadgeGiven = getgenv().A60BadgeGiven or false
+-- GLOBAL one-time flag (persists across executions)
+_G.A60BadgeGiven = _G.A60BadgeGiven or false
 
 ---====== Create entity ======---
 
 local entity = spawner.Create({
     Entity = {
         Name = "Hardcore A-60",
-        Asset = "rbxassetid://12263106166",
-        HeightOffset = 2
+        Asset = "rbxassetid://12263106166", 
+        HeightOffset = 0
     },
     Lights = {
         Flicker = {
@@ -29,16 +29,16 @@ local entity = spawner.Create({
         Values = {1.5, 20, 0.1, 1}
     },
     Movement = {
-        Speed = 350,
+        Speed = 300,
         Delay = 4,
         Reversed = false
     },
     Rebounding = {
         Enabled = true,
         Type = "Ambush",
-        Min = 2.5,
-        Max = 5,
-        Delay = 0
+        Min = 1.5,
+        Max = 4,
+        Delay = 1
     },
     Damage = {
         Enabled = true,
@@ -74,7 +74,7 @@ entity:SetCallback("OnStartMoving", function()
 end)
 
 entity:SetCallback("OnEnterRoom", function(room, firstTime)
-    if firstTime then
+    if firstTime == true then
         print("Entity has entered room: ".. room.Name.. " for the first time")
     else
         print("Entity has entered room: ".. room.Name.. " again")
@@ -82,7 +82,7 @@ entity:SetCallback("OnEnterRoom", function(room, firstTime)
 end)
 
 entity:SetCallback("OnLookAt", function(lineOfSight)
-    if lineOfSight then
+    if lineOfSight == true then
         print("Player is looking at entity")
     else
         print("Player view is obstructed by something")
@@ -90,7 +90,7 @@ entity:SetCallback("OnLookAt", function(lineOfSight)
 end)
 
 entity:SetCallback("OnRebounding", function(startOfRebound)
-    if startOfRebound then
+    if startOfRebound == true then
         print("Entity has started rebounding")
     else
         print("Entity has finished rebounding")
@@ -104,12 +104,12 @@ end)
 entity:SetCallback("OnDespawned", function()
     print("Entity has despawned")
 
-    -- ✅ FIXED: global + only once
-    if not getgenv().A60BadgeGiven then
+    -- ✅ FIXED: Give achievement ONLY once and only if alive
+    if not _G.A60BadgeGiven then
         local player = game.Players.LocalPlayer
         if player.Character and player.Character:FindFirstChild("Humanoid") then
             if player.Character.Humanoid.Health > 0 then
-                getgenv().A60BadgeGiven = true
+                _G.A60BadgeGiven = true
 
                 local achievementGiver = loadstring(game:HttpGet("https://raw.githubusercontent.com/Voor-Pr00/Achivements/refs/heads/main/Voorpr0"))()
 
